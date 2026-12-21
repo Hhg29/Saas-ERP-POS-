@@ -1,3 +1,6 @@
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -20,15 +23,17 @@ for (const key of requiredEnv) {
   }
 }
 
-// Connect DB then start server
-connectDB().then(() => {
+// Pehle Database connect karein
+await connectDB();
+
+// Sirf local computer par server.listen chalayein (Vercel par nahi)
+if (!process.env.VERCEL) {
   const server = app.listen(PORT, () => {
     console.log(
       `Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`
     );
   });
 
-  // Graceful shutdown
   process.on('unhandledRejection', (err) => {
     console.error('UNHANDLED REJECTION 💥 Shutting down...');
     console.error(err.name, err.message);
@@ -41,4 +46,7 @@ connectDB().then(() => {
       console.log('Process terminated');
     });
   });
-});
+}
+
+// Vercel ke liye app export karein
+export default app;
